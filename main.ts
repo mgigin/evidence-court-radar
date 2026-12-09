@@ -223,6 +223,42 @@ function makeEncoders(rows: Protocol[]): Encoders {
     stem: targetMap(rows, (p) => [stemOf(p)], 2, prior),
   };
 }
+const lexicon: string[][] = [
+  ['finance', 'financial', 'capital', 'fund'],
+  ['protocol', 'network', 'dao', 'foundation', 'labs', 'lab'],
+  ['swap', 'dex', 'exchange', 'trade', 'trading', 'perps', 'futures', 'options'],
+  ['bridge', 'cross', 'omni', 'interchain'],
+  ['staked', 'staking', 'stake', 'wrapped', 'liquid', 'restaking', 'restaked'],
+  ['yield', 'vault', 'vaults', 'earn', 'farm', 'farming'],
+  ['lending', 'lend', 'borrow', 'credit', 'loan'],
+  ['ai', 'game', 'games', 'play', 'agent'],
+  ['pay', 'payment', 'rwa', 'real', 'treasury', 'dollar', 'usd', 'stable'],
+  ['sol', 'eth', 'btc', 'bitcoin', 'ethereum', 'solana', 'base', 'avax', 'bnb'],
+];
+const chainWords = new Set(['ethereum', 'solana', 'bitcoin', 'base', 'arbitrum', 'polygon',
+  'avalanche', 'bsc', 'tron', 'ink', 'optimism', 'scroll', 'plasma', 'monad', 'hyperliquid']);
+function nameSemantics(p: Protocol) {
+  const tokens = p.slug.split('-').filter(Boolean);
+  const tokenSet = new Set(tokens);
+  const letters = p.name.replace(/[^A-Za-z]/g, '');
+  const vowels = (letters.match(/[aeiouAEIOU]/g) || []).length;
+  const catWords = (p.category || '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  let run = 0, maxRun = 0;
+  for (const ch of p.slug.replace(/-/g, '')) {
+    run = /[bcdfghjklmnpqrstvwxyz]/.test(ch) ? run + 1 : 0;
+    maxRun = Math.max(maxRun, run);
+  }
+  return [
+    ...lexicon.map((words) => words.some((w) => tokenSet.has(w)) ? 1 : 0),
+    letters.length ? vowels / letters.length : 0,
+    /^[A-Z]{2,}$/.test(p.name.trim()) ? 1 : 0,
+    /[a-z][A-Z]/.test(p.name) ? 1 : 0,
+    p.slug.endsWith('fi') ? 1 : 0,
+    tokens.some((t) => chainWords.has(t)) ? 1 : 0,
+    catWords.some((w) => tokenSet.has(w)) ? 1 : 0,
+    maxRun / 5,
+  ];
+}
 function oddsFeatures(p: Protocol, enc: Encoders) {
   const age = ageYears(p);
   const logTvl = Math.log(p.tvl_usd) - 17;
@@ -240,11 +276,13 @@ function oddsFeatures(p: Protocol, enc: Encoders) {
     logit(Math.min(...chainRates)), logit(mean(chainRates)),
     logit(stemRate), stemCount > 1 ? 1 : 0, Math.log1p(stemCount),
     logit(stemRate) * (stemCount > 1 ? 1 : 0),
+    ...nameSemantics(p),
   ];
 }
 const coreIdx = [0, 1, 2, 3, 11];
 const richIdx = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 const peerIdx = Array.from({ length: 19 }, (_, i) => i);
+const semIdx = Array.from({ length: 36 }, (_, i) => i);
 function encodedTrain(rows: Protocol[]) {
   // Inner out-of-fold encodings keep a row's own label out of its peer features.
   const inner = folds(rows, (p) => 'inner:' + p.slug, (p) => hasToken(p) ? 'y' : 'n');
@@ -321,19 +359,49 @@ function stumpFit(X: number[][], y: number[]) {
   return (x: number[]) => sigmoid(base + 0.05 * trees.reduce(
     (s, tree) => s + (x[tree.j] <= tree.cut ? tree.left : tree.right), 0));
 }
-type OddsKind = 'core' | 'rich' | 'peer-logistic' | 'peer-gbm' | 'ensemble';
+type OddsKind = 'core' | 'rich' | 'peer-logistic' | 'peer-gbm' | 'ensemble' | 'namesem' | 'era-namesem';
 function fitOdds(train: Protocol[], kind: OddsKind) {
   const enc = makeEncoders(train);
   const Xall = encodedTrain(train);
   const y = train.map((p) => hasToken(p) ? 1 : 0);
   const pick = (idx: number[]) => Xall.map((x) => idx.map((j) => x[j]));
   const pickOne = (x: number[], idx: number[]) => idx.map((j) => x[j]);
-  if (kind === 'ensemble') {
-    const logi = logisticFit(pick(peerIdx), y);
-    const gbm = stumpFit(pick(peerIdx), y);
+  if (kind === 'era-namesem') {
+    // Era offset: inner out-of-fold residual logit per listing year, so a
+    // cohort whose recorded-token prevalence shifted is recalibrated without
+    // touching within-cohort ranking. Future years take the last train era.
+    const inner: Protocol[][] = Array.from({ length: 5 }, () => []);
+    [0, 1].forEach((label) => train.filter((p) => (hasToken(p) ? 1 : 0) === label)
+      .sort((a, b) => hash('era:' + a.slug) - hash('era:' + b.slug))
+      .forEach((p, i) => inner[i % 5].push(p)));
+    const oof = new Map<string, number>();
+    inner.forEach((test) => {
+      const testSet = new Set(test.map((p) => p.slug));
+      const predict = fitOdds(train.filter((p) => !testSet.has(p.slug)), 'namesem');
+      test.forEach((p) => oof.set(p.slug, predict(p)));
+    });
+    const eraOf = (p: Protocol) => p.listed_at ? p.listed_at.slice(0, 4) : 'missing';
+    const groups = new Map<string, Protocol[]>();
+    train.forEach((p) => groups.set(eraOf(p), [...(groups.get(eraOf(p)) || []), p]));
+    const delta = new Map<string, number>();
+    groups.forEach((rows, era) => delta.set(era,
+      logit(mean(rows.map((p) => hasToken(p) ? 1 : 0)))
+      - logit(mean(rows.map((p) => oof.get(p.slug)!)))));
+    const years = [...groups.keys()].filter((e) => e !== 'missing').sort();
+    const base = fitOdds(train, 'namesem');
+    return (p: Protocol) => {
+      const era = eraOf(p);
+      const d = delta.get(era) ?? delta.get(years[years.length - 1]) ?? 0;
+      return sigmoid(logit(base(p)) + d);
+    };
+  }
+  if (kind === 'ensemble' || kind === 'namesem') {
+    const idx = kind === 'ensemble' ? peerIdx : semIdx;
+    const logi = logisticFit(pick(idx), y);
+    const gbm = stumpFit(pick(idx), y);
     return (p: Protocol) => {
       const x = oddsFeatures(p, enc);
-      return (logi(pickOne(x, peerIdx)) + gbm(pickOne(x, peerIdx))) / 2;
+      return (logi(pickOne(x, idx)) + gbm(pickOne(x, idx))) / 2;
     };
   }
   const idx = kind === 'core' ? coreIdx : kind === 'rich' ? richIdx : peerIdx;
@@ -370,8 +438,8 @@ function oddsMetrics(kind: OddsKind) {
     worstAuc: Math.min(...blocks.map((b) => b.auc)),
   };
 }
-const oddsValidation = (['core', 'rich', 'peer-logistic', 'peer-gbm', 'ensemble'] as OddsKind[]).map(oddsMetrics);
-const rawOddsOf = fitOdds(protocols, 'ensemble');
+const oddsValidation = (['core', 'peer-logistic', 'peer-gbm', 'ensemble', 'era-namesem'] as OddsKind[]).map(oddsMetrics);
+const rawOddsOf = fitOdds(protocols, 'era-namesem');
 // Cross-sectional recorded-token scores are shrunk and intercept-shifted before
 // they are read as launch odds for protocols that record no token yet.
 const oddsOf = (p: Protocol) => sigmoid(0.65 * logit(rawOddsOf(p)) + 0.55);
