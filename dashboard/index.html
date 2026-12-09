@@ -1,34 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evidence Court Radar</title><link rel="stylesheet" href="app.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence Court Radar — Token Radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
 <body>
-<header>
-  <div><p class="eyebrow">TOKEN LAUNCH RADAR · SNAPSHOT <span id="asof"></span></p>
-  <h1>Evidence Court Radar</h1>
-  <p class="sub">758 accounted · 198 ranked by fitted value × calibrated odds · held-out proof on the cover</p></div>
-  <div class="verdictbox"><span>COURT STANDARD</span><strong>Terms survive two held-out tests, or they are struck.</strong></div>
+<header class="topbar">
+  <div>
+    <p class="eyebrow">TOKEN RADAR · SNAPSHOT 2026-11-14</p>
+    <h1>Evidence Court Radar</h1>
+    <p class="sub">758 accounted · 198 ranked by fitted value × calibrated odds · held-out proof on the cover</p>
+  </div>
+  <nav>
+    <a href="#board">Board</a><a href="#farm">Farm panel</a><a href="#live">Live-token</a><a href="#model">Model court</a>
+  </nav>
 </header>
-<section id="integrity" class="strip"></section>
-<main>
-  <section class="evidence">
-    <article><h2>Value terms on trial</h2><p>Huber size-curve fitted on priced peers. Miss = geometric mean fold error; lower wins.</p><table id="value-evidence"></table></article>
-    <article><h2>Token odds calibration</h2><p id="odds-note"></p><table id="odds-evidence"></table></article>
-    <article class="ledger"><h2>758 ledger</h2><div id="ledger"></div><p>Wrapped, staked, bridged, versioned and live-token records are never ranked.</p></article>
-  </section>
-  <section class="controls">
-    <div class="tabs"><button data-view="board" class="active">Ranked board</button><button data-view="live">Live tokens</button><button data-view="aside">Set aside</button></div>
-    <input id="search" placeholder="Search protocol">
-    <select id="category"><option value="">All categories</option></select>
-    <select id="chain"><option value="">All chains</option></select>
-    <label>Min TVL <input id="mintvl" type="number" min="0" step="10" value="0"> $M</label>
-    <label><input id="watchonly" type="checkbox"> Watchlist only</label>
-    <span id="count"></span>
-  </section>
-  <section class="layout">
-    <div class="tablewrap"><table id="board"></table></div>
-    <aside id="detail"></aside>
-  </section>
-</main>
-<footer>Implied value is a model estimate from the sealed snapshot, not a promise. “Records no token” follows DefiLlama’s record. Farm economics use a $5,000 standard ticket.</footer>
-<script src="data.js"></script><script src="app.js"></script>
-</body></html>
+<main id="app"></main>
+<footer>Offline dashboard. Every number is recomputed from the snapshot by main.ts; no live prices, no invented APY.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
