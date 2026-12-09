@@ -29,10 +29,10 @@ function validationTables() {
   return `<div class="grid">
     <section class="card"><h2>Value evidence</h2><p class="small muted">Huber ln(mcap) ~ ln(TVL). Blend = geometric mean of P91 all priced peers and P54 strict peers (mcap ≥ $5M, mcap/TVL ≤ 5). Blind = 10-fold on P54 test rows; P91 column discloses the untrimmed miss.</p>
     <table><tr><th>Term</th><th class="num">Blind miss</th><th class="num">Walk-fwd miss</th><th class="num">P91 miss</th></tr>${v}</table>
-    <p class="small">Only the size curve survives both tests; category, age, growth and chains do not beat the blend.</p></section>
+    <p class="small">Placebo struck (value terms only): only the size curve survives both tests; category, age, growth and chains do not beat the blend. Age remains an odds feature.</p></section>
     <section class="card"><h2>Odds evidence</h2><p class="small muted">Label: symbol recorded in the snapshot (416/758). Blind = stratified 10-fold. Walk-forward = train before listing year, test 2024/2025/2026, block-mean. Peer = slug-family + category/chain target rates, nested out-of-fold.</p>
     <table><tr><th>Model</th><th class="num">Blind AUC</th><th class="num">Brier</th><th class="num">WF AUC</th><th class="num">WF Brier</th></tr>${o}</table>
-    <p class="small">Ensemble = peer logistic + depth-1 GBM, slope-shrunk for launch odds. Walk-forward is weaker than blind — shown, not hidden.</p></section>
+    <p class="small">Ensemble = age-penalty-shrunk peer logistic + depth-1 GBM; validation scores are raw, deployment odds are slope-shrunk. Walk-forward is weaker than blind — shown, not hidden.</p></section>
   </div>`;
 }
 function boardTable(list, limit = 25) {

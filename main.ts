@@ -275,7 +275,10 @@ function logisticFit(X: number[][], y: number[]) {
         for (let k = 0; k <= d; k++) hess[j][k] += w * z[j] * z[k];
       }
     });
-    for (let j = 1; j <= d; j++) { hess[j][j] += 2; grad[j] -= 2 * beta[j]; }
+    for (let j = 1; j <= d; j++) {
+      const penalty = j === 1 ? 32 : j === 2 ? 8 : 2;
+      hess[j][j] += penalty; grad[j] -= penalty * beta[j];
+    }
     const step = solve(hess, grad);
     beta = beta.map((v, j) => v + clamp(step[j], -2, 2));
     if (Math.max(...step.map(Math.abs)) < 1e-8) break;
@@ -348,7 +351,7 @@ function aucBrier(pairs: [number, number][]) {
   };
 }
 function oddsMetrics(kind: OddsKind) {
-  const deploy = (p: number) => kind === 'ensemble' ? sigmoid(0.65 * logit(p) + 0.55) : p;
+  const deploy = (p: number) => p;
   const blind: [number, number][] = [];
   folds(protocols, (p) => p.slug, (p) => hasToken(p) ? 'y' : 'n').forEach((test) => {
     const testSet = new Set(test.map((p) => p.slug));
@@ -496,7 +499,7 @@ const dashboardData = {
   setAside: setAsidePool.slice(0, 40).map((p) => [p.name, p.category, p.tvl_usd]),
 };
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, 'board.json'), JSON.stringify({ rows: boardRows }, null, 2) + '\n');
+writeFileSync(join(outputDir, 'board.json'), JSON.stringify({ rows: boardRows }) + '\n');
 const dashOut = join(outputDir, 'dashboard');
 mkdirSync(dashOut, { recursive: true });
 if (resolve(join(root, 'dashboard')) !== resolve(dashOut)) {
@@ -507,7 +510,9 @@ if (existsSync(join(root, 'screenshots'))
   && resolve(join(root, 'screenshots')) !== resolve(join(outputDir, 'screenshots'))) {
   cpSync(join(root, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
 }
-writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, { text_max_bytes: 65536 }));
+writeFileSync(join(outputDir, 'dossier.json'),
+  JSON.stringify(JSON.parse(Buffer.from(
+    buildDossier(outputDir, { text_max_bytes: 65536 })).toString('utf8'))) + '\n');
 console.log(JSON.stringify({
   ranked: rows.length, live: livePool.length, setAside: setAsidePool.length,
   watchlist: dashboardData.meta.watchlist, verdictCounts,
