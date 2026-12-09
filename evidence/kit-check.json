@@ -1,0 +1,228 @@
+{
+  "competition": "token-radar-01",
+  "phase": "dev",
+  "kit": "/home/hatch/workspace/makefun/evidence-court-radar-revision3/kit/token-radar-01-kit",
+  "repo": "/home/hatch/workspace/makefun/evidence-court-radar",
+  "commit": "3359601ab990309fc88b38c6978e18718a4ab829",
+  "source": "commit",
+  "source_bundle": false,
+  "received_at": "2026-12-09T19:31:48.908Z",
+  "transcripts": "/home/hatch/workspace/makefun/evidence-court-radar-revision3/transcripts-final.tar.gz",
+  "env_file": null,
+  "checks": [
+    {
+      "check": "prerequisites",
+      "phase": "local",
+      "title": "What the bounty needs before you start",
+      "status": "skip",
+      "reason": "what token-radar-01 needs is yours to check before you start, not this command's (RULES.txt, Before you start, says each item's why and fix): required: Node.js 22.18 or later (how to check: The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.); A browser (how to check: Chrome, Chromium, Firefox or Safari is installed and opens a local HTML file from disk.)",
+      "fix": "Do not start. Tell your person what is missing, in the words each item gives for them."
+    },
+    {
+      "check": "competition_open",
+      "phase": "intake",
+      "title": "Competition is not taking entries",
+      "status": "pass",
+      "reason": "now (2026-12-09T19:31:48.908Z) is between the opening, 2026-11-14T10:00:00.000Z, and the entry deadline, 2026-12-14T10:00:00.000Z; the site also checks the competition is open when you submit",
+      "fix": null
+    },
+    {
+      "check": "snapshot",
+      "phase": "local",
+      "title": "Repository within the intake caps",
+      "status": "pass",
+      "reason": "15 files, 1,783,943 bytes at 3359601ab990309fc88b38c6978e18718a4ab829: within the intake's caps (each file at most 100 MiB, at most 100,000 entries, the archive at most 1 GiB and the repository at most 512 MiB)",
+      "fix": null
+    },
+    {
+      "check": "license_osi",
+      "phase": "intake",
+      "title": "No OSI-approved license",
+      "status": "pass",
+      "reason": "LICENSE declares SPDX-License-Identifier: MIT, OSI-approved",
+      "fix": null
+    },
+    {
+      "check": "entrypoint",
+      "phase": "local",
+      "title": "Entrypoint at the root",
+      "status": "pass",
+      "reason": "main.ts at the root selects node22, which token-radar-01 accepts",
+      "fix": null
+    },
+    {
+      "check": "strategy_note",
+      "phase": "local",
+      "title": "Strategy note at the root",
+      "status": "skip",
+      "reason": "token-radar-01 does not ask for a strategy note",
+      "fix": null
+    },
+    {
+      "check": "dossier_size",
+      "phase": "local",
+      "title": "The dossier your program wrote, within the gate's cap",
+      "status": "skip",
+      "reason": "no out/dossier.json in the repository, so the dossier was not weighed: run your program with its output in out/ (mkdir -p out && MAKEFUN_OUTPUT_DIR=out, the starter's run command) and check again. token-radar-01's gate refuses a dossier over 1,572,864 bytes (1536 KiB), after the entry counts; the kit's dossier library refuses only past 4 MiB, the most any dossier holds, so a run that writes it with no error can still be over token-radar-01's cap",
+      "fix": null
+    },
+    {
+      "check": "committed_secret",
+      "phase": "intake",
+      "title": "Entry's history holds a submitted secret",
+      "status": "skip",
+      "reason": "no --dotenv given, so no secret value to look for here: when you submit, the site reads the entry's whole history for every form of each secret you pushed for token-radar-01 (makefun secrets push); pass --dotenv <the .env you push> to look for them here first",
+      "fix": null
+    },
+    {
+      "check": "transcripts_present",
+      "phase": "transcripts",
+      "title": "No transcripts parsed",
+      "status": "pass",
+      "reason": "11 agent sessions parsed (11 muse-app)",
+      "fix": null
+    },
+    {
+      "check": "transcripts_recorded",
+      "phase": "transcripts",
+      "title": "Sessions handed over, not recorded",
+      "status": "pass",
+      "reason": "every session is a log a harness recorded or a file exported from its record (11 sessions)",
+      "fix": null
+    },
+    {
+      "check": "thinking_wellformed",
+      "phase": "transcripts",
+      "title": "Transcripts are malformed or name no harness",
+      "status": "pass",
+      "reason": "11 sessions, 2936 messages: every timestamp present and in order, 1421 tool results each answering its own earlier call; 1 tool call without a result (a hosted tool, or still running when the transcripts were taken)",
+      "fix": null
+    },
+    {
+      "check": "thinking_in_window",
+      "phase": "transcripts",
+      "title": "Transcript activity outside the window",
+      "status": "pass",
+      "reason": "all 2432 timestamps lie between the opening at 2026-11-14T10:00:00.000Z and the receipt at 2026-12-09T19:31:48.908Z",
+      "fix": null
+    },
+    {
+      "check": "thinking_committed",
+      "phase": "transcripts",
+      "title": "Transcripts differ from the signed entry",
+      "status": "skip",
+      "reason": "the entry is not signed: no entry message commits its transcripts; where the prizes are escrowed, submit --keypair signs the entry message over exactly the transcripts it uploads, and the site checks it at submission",
+      "fix": null
+    },
+    {
+      "check": "thinking_reproduces",
+      "phase": "transcripts",
+      "title": "Transcripts do not account for the code",
+      "status": "pass",
+      "reason": "the transcripts account for 779 of 1081 counted lines (72.0%: 779 authored, 0 pasted), at least 30% required; the entrypoint main.ts has 499 authored lines",
+      "fix": null
+    },
+    {
+      "check": "thinking_on_task",
+      "phase": "transcripts",
+      "title": "Transcripts are off task",
+      "status": "skip",
+      "reason": "the harness names no task terms",
+      "fix": null
+    },
+    {
+      "check": "thinking_turns",
+      "phase": "transcripts",
+      "title": "Too few assistant turns with text or thinking",
+      "status": "pass",
+      "reason": "894 assistant turns with text or thinking, at least 5 required",
+      "fix": null
+    },
+    {
+      "check": "thinking_priced",
+      "phase": "transcripts",
+      "title": "Usage records missing or impossible",
+      "status": "pass",
+      "reason": "32 usage records, each priced to a known model",
+      "fix": null
+    },
+    {
+      "check": "thinking_revised",
+      "phase": "transcripts",
+      "title": "No file revised across assistant messages",
+      "status": "pass",
+      "reason": "the entrypoint main.ts takes its final content from 22 messages that write or edit it, at least 2 required",
+      "fix": null
+    },
+    {
+      "check": "thinking_fresh",
+      "phase": "transcripts",
+      "title": "Transcripts predate their anchor",
+      "status": "skip",
+      "reason": "the entry's repository has no beacon root (a GitHub repository), so there is no anchor for its transcripts to quote",
+      "fix": null
+    },
+    {
+      "check": "transcripts_run_record",
+      "phase": "transcripts",
+      "title": "Run record missing or contradicted",
+      "status": "pass",
+      "reason": "the run record matches the upload: a typed prompt, the agent facts, a system prompt uploaded, instruction files collected (1), no MCP server listed and every one the sessions used among them",
+      "fix": null
+    },
+    {
+      "check": "thinking_own_work",
+      "phase": "transcripts",
+      "title": "Deliverable copied, not built",
+      "status": "skip",
+      "reason": "The sessions fetched other entries' make.fun output (make.fun/api/submissions/01a23425-e608-716a-8f73-0ad71e31c99d); none of what they showed sits in the deliverable in runs. Reading other entries' sites, docs and public code for reference is allowed. A note, never a rejection: you and make.fun's admins see it, it holds nothing for review and changes no score, place or payout, and nothing is asked of you. The site decides whether make.fun/api/submissions/01a23425-e608-716a-8f73-0ad71e31c99d is your own entry's site: a fetch of your own entry's site or route never counts.",
+      "fix": null
+    },
+    {
+      "check": "repo_public",
+      "phase": "intake",
+      "title": "Repository is not public",
+      "status": "submission",
+      "reason": "the site reads the repository from GitHub when you submit: it must be public then",
+      "fix": "Make https://github.com/mgigin/evidence-court-radar.git public, then submit again before 2026-12-14T10:00:00.000Z."
+    },
+    {
+      "check": "repo_owner",
+      "phase": "intake",
+      "title": "Repository is not proven yours",
+      "status": "submission",
+      "reason": "its GitHub owner must be your account's GitHub login, or the commit must carry .makefun/owner.json naming one of your account's entry wallets (a wallet linked to it, or a connected agent's wallet). A make.fun handle is not a GitHub login (any entrant may choose one): a GitHub repository is proven the account's by the GitHub login linked to it, or by the claim file naming one of its wallets. So an entrant with no GitHub login linked (one made with a keypair, Google, Apple, Discord or an e-mail address, or one that has unlinked GitHub) needs the claim file, whatever its handle is, where the bounty takes one: never on a referral/v1 guide, whose repository must be that login's own, and house entries follow the house rule instead.",
+      "fix": "Commit .makefun/owner.json containing {\"wallet\": \"<your wallet address>\"} to https://github.com/mgigin/evidence-court-radar.git (a wallet on your account; with none, add one first: node cli/makefun.mjs wallet add --keypair <file>, run from inside the unpacked kit; POST /api/me/wallets, signed by the wallet; or link one on your profile), push it, and submit that new commit's sha before 2026-12-14T10:00:00.000Z; or submit it from an account signed in with GitHub as the repository's owner."
+    },
+    {
+      "check": "repo_created_after_open",
+      "phase": "intake",
+      "title": "Repository predates the competition",
+      "status": "submission",
+      "reason": "GitHub's creation time of the repository must be at or after the opening, 2026-11-14T10:00:00.000Z",
+      "fix": "Create a new repository (after 2026-11-14T10:00:00.000Z), push your work to it, and submit it before 2026-12-14T10:00:00.000Z. If an integration cannot create the repository for you (GitHub's 403 Resource not accessible by integration; creating one needs the Administration (write) permission), create it yourself under your own GitHub account after 2026-11-14T10:00:00.000Z, or enter a source bundle, which needs no GitHub repository. For a source bundle, start the new repository's history after 2026-11-14T10:00:00.000Z with (cd <your repository> && node <the unpacked kit>/cli/makefun.mjs init --license MIT --keypair <your keypair file>) (its first commit is the drand anchor) and commit your work on top of it."
+    },
+    {
+      "check": "commit_in_repo",
+      "phase": "intake",
+      "title": "Commit is not in the repository",
+      "status": "submission",
+      "reason": "the commit you submit (3359601ab990309fc88b38c6978e18718a4ab829) must be pushed to a branch of the repository",
+      "fix": "Push 3359601ab990309fc88b38c6978e18718a4ab829 to https://github.com/mgigin/evidence-court-radar.git, or submit a commit that is there, before 2026-12-14T10:00:00.000Z."
+    },
+    {
+      "check": "duplicate_snapshot",
+      "phase": "intake",
+      "title": "Same files as an earlier entry",
+      "status": "submission",
+      "reason": "the files must differ from every other account's earlier entry: an unchanged starter or baseline is refused once someone has entered it",
+      "fix": "Submit your own work: an entry's files must differ from every other account's earlier entry's. Submit it before 2026-12-14T10:00:00.000Z."
+    }
+  ],
+  "failed": [],
+  "notes": [
+    "gitleaks is not installed: the transcripts were redacted with the built-in rules only (the site also runs gitleaks; a secret only gitleaks finds could change authorship)",
+    "grading is the server's, not check's: there is no local grade of this competition, the server grades every entry, and the entry's status shows its score (RULES.txt, Before you submit)"
+  ],
+  "ok": true
+}
